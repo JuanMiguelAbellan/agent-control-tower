@@ -1,0 +1,20 @@
+{
+  "name": "agent-control-tower",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Live dashboard for a tool-using agent: real MCP servers as its tools, a step-by-step trace, cost/latency per request, and agent-eval scores tracked over time against the live agent, not a static report.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "author": "Juan Miguel Abellán"
+}
