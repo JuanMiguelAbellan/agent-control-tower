@@ -27,6 +27,17 @@ test('POST /chat rejects a missing message with 400', async () => {
   assert.equal(res.statusCode, 400)
 })
 
+test('POST /chat reflects the request Origin for CORS, even though the SSE head bypasses the normal reply pipeline', async () => {
+  const { app } = await testApp()
+  const res = await app.inject({
+    method: 'POST',
+    url: '/chat',
+    headers: { origin: 'https://example.com' },
+    payload: { message: 'hi' },
+  })
+  assert.equal(res.headers['access-control-allow-origin'], 'https://example.com')
+})
+
 test('POST /chat streams tool-call steps over SSE and persists the trace', async () => {
   const { app, store } = await testApp(
     [fakeTool('list_tasks', async () => 'no tasks')],

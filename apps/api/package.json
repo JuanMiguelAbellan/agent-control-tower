@@ -12,6 +12,7 @@
     "start": "tsx src/cli.ts"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "agent-quality": "0.1.0",
     "docs-search-mcp": "^0.1.0",

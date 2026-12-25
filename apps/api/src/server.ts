@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify'
+import cors from '@fastify/cors'
 import type { ChatClient, Tool } from 'react-agent-loop'
 import { runChat } from './agentRunner.js'
 import { runEvals } from './evals.js'
@@ -25,9 +26,27 @@ function sseWrite(reply: { raw: { write: (chunk: string) => void } }, event: str
   reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
 }
 
+/** Writing the SSE response head through `reply.raw` bypasses Fastify's normal header pipeline —
+ * including the headers @fastify/cors queues via `reply.header()` — so the CORS header has to be
+ * set by hand here too, reflecting the request's own Origin the same way `cors: { origin: true }`
+ * would have. */
+function sseHeaders(request: { headers: { origin?: string } }): Record<string, string> {
+  return {
+    'content-type': 'text/event-stream',
+    'cache-control': 'no-cache',
+    connection: 'keep-alive',
+    'access-control-allow-origin': request.headers.origin ?? '*',
+    vary: 'Origin',
+  }
+}
+
 export function buildServer(deps: ServerDeps): FastifyInstance {
   const app = Fastify({ logger: false })
   const defaultModel = deps.defaultModel ?? 'qwen2.5:3b'
+
+  // The web app and this API are deployed on separate origins (e.g. Vercel + Railway), and the demo
+  // has no auth/cookies to protect — any origin may call it.
+  app.register(cors, { origin: true })
 
   app.get('/health', async () => ({ ok: true }))
 
@@ -38,11 +57,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       return { error: '"message" must be a non-empty string' }
     }
 
-    reply.raw.writeHead(200, {
-      'content-type': 'text/event-stream',
-      'cache-control': 'no-cache',
-      connection: 'keep-alive',
-    })
+    reply.raw.writeHead(200, sseHeaders(request))
 
     let servers: ConnectedServers | undefined
     try {
@@ -82,11 +97,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   app.post<{ Body: { model?: string; ollamaHost?: string } }>('/evals/run', async (request, reply) => {
     const { model = defaultModel, ollamaHost } = request.body ?? {}
 
-    reply.raw.writeHead(200, {
-      'content-type': 'text/event-stream',
-      'cache-control': 'no-cache',
-      connection: 'keep-alive',
-    })
+    reply.raw.writeHead(200, sseHeaders(request))
 
     let servers: ConnectedServers | undefined
     try {
