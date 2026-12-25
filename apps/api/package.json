@@ -1,0 +1,31 @@
+{
+  "name": "control-tower-api",
+  "version": "0.1.0",
+  "description": "Orchestrates a react-agent-loop agent over docs-search-mcp and mcp-write-safe (via mcp-agent-bridge), records every run as a trace, and runs agent-quality scenarios against the live agent on demand.",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/cli.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "start": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "agent-quality": "0.1.0",
+    "docs-search-mcp": "^0.1.0",
+    "fastify": "^5.1.0",
+    "mcp-agent-bridge": "0.1.0",
+    "mcp-write-safe": "github:JuanMiguelAbellan/mcp-write-safe",
+    "react-agent-loop": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
